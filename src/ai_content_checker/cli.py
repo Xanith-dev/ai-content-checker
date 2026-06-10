@@ -17,11 +17,14 @@ Examples:
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 from . import batch as batchmod
+from .batch import BatchItem
 from .checker import AIChecker
 from .report import render_html, render_json, render_markdown, render_text
+from .results import AnalysisReport
 
 
 def _read_source(source: str) -> str:
@@ -84,13 +87,13 @@ def build_parser():
     return parser
 
 
-_SINGLE_RENDERERS = {
+_SINGLE_RENDERERS: dict[str, Callable[[AnalysisReport], str]] = {
     "text": render_text,
     "json": render_json,
     "markdown": render_markdown,
     "html": render_html,
 }
-_BATCH_RENDERERS = {
+_BATCH_RENDERERS: dict[str, Callable[[list[BatchItem]], str]] = {
     "text": batchmod.render_batch_text,
     "json": batchmod.render_batch_json,
     "markdown": batchmod.render_batch_markdown,
