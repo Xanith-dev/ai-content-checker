@@ -10,10 +10,11 @@ Example:
 
 from .batch import BatchItem, collect_files, scan
 from .checker import AIChecker
+from .highlight import FlaggedSpan, flag_sentences
 from .report import render_html, render_json, render_markdown, render_text
 from .results import AnalysisReport, DetectionResult
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "AIChecker",
@@ -22,6 +23,8 @@ __all__ = [
     "BatchItem",
     "collect_files",
     "scan",
+    "FlaggedSpan",
+    "flag_sentences",
     "render_text",
     "render_json",
     "render_markdown",

@@ -72,9 +72,18 @@ ai-content-checker ./submissions --recursive
 ai-content-checker essay.txt --format markdown
 ai-content-checker ./submissions --format html > report.html
 
+# pinpoint the most AI-like sentences (with offsets + reasons)
+ai-content-checker essay.txt --highlight        # top 5
+ai-content-checker essay.txt --highlight 10 --format json
+
 # CI gate: exit code 2 when (max) likelihood >= 60%
 ai-content-checker essay.txt --threshold 60
 ```
+
+`--highlight [N]` (single-document mode) appends the top *N* most AI-like
+sentences, each with character offsets and the reasons it was flagged. In
+`json` the output becomes `{"report": ..., "flagged_sections": [...]}`; in the
+other formats a "Flagged sections" block is appended.
 
 **Modes:** a single file (or `-` for stdin) prints a detailed per-detector
 report; multiple paths or a directory switches to **batch mode**, printing a

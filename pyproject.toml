@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-content-checker"
-version = "0.2.0"
+version = "0.3.0"
 description = "Heuristic detector for AI-generated text patterns, paraphrasing, and structural anomalies."
 readme = "README.md"
 requires-python = ">=3.9"

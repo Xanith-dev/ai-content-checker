@@ -23,6 +23,12 @@ from pathlib import Path
 from . import batch as batchmod
 from .batch import BatchItem
 from .checker import AIChecker
+from .highlight import (
+    flag_sentences,
+    render_spans_html,
+    render_spans_markdown,
+    render_spans_text,
+)
 from .report import render_html, render_json, render_markdown, render_text
 from .results import AnalysisReport
 
@@ -84,6 +90,16 @@ def build_parser():
         metavar="PCT",
         help="Exit with code 2 if (max) AI likelihood >= PCT (0-100).",
     )
+    parser.add_argument(
+        "--highlight",
+        nargs="?",
+        type=int,
+        const=5,
+        default=None,
+        metavar="N",
+        help="Single-doc mode: also show the top N most AI-like sentences "
+        "with offsets/reasons (default 5).",
+    )
     return parser
 
 
@@ -106,6 +122,31 @@ def _load_references(paths: list[str]) -> list[str] | None:
     for ref in paths:
         refs.append(_read_source(ref))
     return refs or None
+
+
+def _render_single(
+    report: AnalysisReport, text: str, fmt: str, highlight: int | None
+) -> str:
+    """Render a single-document report, optionally appending flagged sections."""
+    if highlight is None:
+        return _SINGLE_RENDERERS[fmt](report)
+
+    spans = flag_sentences(text, top_n=highlight)
+    if fmt == "json":
+        import json
+
+        payload = {
+            "report": report.to_dict(),
+            "flagged_sections": [s.to_dict() for s in spans],
+        }
+        return json.dumps(payload, indent=2)
+    if fmt == "markdown":
+        return render_markdown(report) + "\n\n" + render_spans_markdown(spans)
+    if fmt == "html":
+        return render_html(report).replace(
+            "</body>", render_spans_html(spans) + "</body>"
+        )
+    return render_text(report) + "\n\n" + render_spans_text(spans)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -136,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: could not read input: {exc}", file=sys.stderr)
             return 1
         report = AIChecker().analyze(text, references)
-        print(_SINGLE_RENDERERS[fmt](report))
+        print(_render_single(report, text, fmt, args.highlight))
         over = args.threshold is not None and report.ai_likelihood >= args.threshold
         return 2 if over else 0
 

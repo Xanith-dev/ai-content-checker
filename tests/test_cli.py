@@ -98,3 +98,33 @@ def test_cli_multiple_files_batch(tmp_path, capsys, ai_like, human_like):
     out = capsys.readouterr().out
     assert code == 0
     assert "VERDICT" in out
+
+
+def test_cli_highlight_text(tmp_path, capsys, ai_like):
+    f = tmp_path / "essay.txt"
+    f.write_text(ai_like, encoding="utf-8")
+    assert cli.main([str(f), "--highlight"]) == 0
+    out = capsys.readouterr().out
+    assert "AI likelihood" in out
+    assert "Flagged sections" in out
+
+
+def test_cli_highlight_json(tmp_path, capsys, ai_like):
+    f = tmp_path / "essay.txt"
+    f.write_text(ai_like, encoding="utf-8")
+    assert cli.main([str(f), "--highlight", "3", "--format", "json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert "report" in data
+    assert "flagged_sections" in data
+    assert len(data["flagged_sections"]) <= 3
+
+
+def test_cli_highlight_html(tmp_path, capsys, ai_like):
+    f = tmp_path / "essay.txt"
+    f.write_text(ai_like, encoding="utf-8")
+    assert cli.main([str(f), "--highlight", "-f", "html"]) == 0
+    out = capsys.readouterr().out
+    # Still a single well-formed document with the extra section inside <body>.
+    assert out.startswith("<!DOCTYPE html>")
+    assert out.rstrip().endswith("</html>")
+    assert "Flagged sections" in out
