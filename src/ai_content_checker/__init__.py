@@ -8,17 +8,23 @@ Example:
     >>> report["human_patterns"].summary
 """
 
+from .batch import BatchItem, collect_files, scan
 from .checker import AIChecker
-from .report import render_json, render_text
+from .report import render_html, render_json, render_markdown, render_text
 from .results import AnalysisReport, DetectionResult
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "AIChecker",
     "AnalysisReport",
     "DetectionResult",
+    "BatchItem",
+    "collect_files",
+    "scan",
     "render_text",
     "render_json",
+    "render_markdown",
+    "render_html",
     "__version__",
 ]

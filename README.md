@@ -41,21 +41,48 @@ detector-name -> `DetectionResult`. Each `DetectionResult` carries an
 `ai_score` (0..1), a `confidence` (0..1), a one-line `summary`, raw `metrics`,
 and concrete `examples`.
 
+Batch scanning and report rendering are available too:
+
+```python
+from ai_content_checker import collect_files, scan, render_markdown
+
+items = scan(collect_files(["./submissions"], recursive=True))
+for it in items:                      # sorted most AI-like first
+    print(it.path, it.report.ai_likelihood)
+
+print(render_markdown(items[0].report))   # or render_html / render_json
+```
+
 ## CLI
 
 ```bash
-# analyze a file (pretty report)
+# analyze a single file (detailed per-detector report)
 ai-content-checker essay.txt
 
 # read stdin, emit JSON
-cat essay.txt | ai-content-checker - --json
+cat essay.txt | ai-content-checker - --format json
 
 # compare against author/reference samples
 ai-content-checker essay.txt -r prior1.txt -r prior2.txt
 
-# CI gate: exit code 2 when likelihood >= 60%
+# scan a whole folder (ranked summary, most AI-like first)
+ai-content-checker ./submissions --recursive
+
+# export reports in other formats
+ai-content-checker essay.txt --format markdown
+ai-content-checker ./submissions --format html > report.html
+
+# CI gate: exit code 2 when (max) likelihood >= 60%
 ai-content-checker essay.txt --threshold 60
 ```
+
+**Modes:** a single file (or `-` for stdin) prints a detailed per-detector
+report; multiple paths or a directory switches to **batch mode**, printing a
+ranked summary table. Use `--recursive/-R` to descend into subdirectories and
+`--ext .txt,.md` to control which files are picked up from directories.
+
+**Formats** (`-f/--format`): `text` (default), `json`, `markdown`, `html`.
+`--json` is kept as a shortcut for `--format json`.
 
 Exit codes: `0` ok, `1` input error, `2` over `--threshold`.
 
